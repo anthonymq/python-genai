@@ -108,6 +108,22 @@ else:
     HttpxClient = None
     HttpxAsyncClient = None
 
+_is_aiohttp_imported = False
+if typing.TYPE_CHECKING:
+  import aiohttp
+
+  AiohttpClientSession = aiohttp.ClientSession
+  _is_aiohttp_imported = True
+else:
+  AiohttpClientSession: typing.Type = Any
+  try:
+    import aiohttp
+
+    AiohttpClientSession = aiohttp.ClientSession
+    _is_aiohttp_imported = True
+  except ImportError:
+    AiohttpClientSession = None
+
 logger = logging.getLogger('google_genai.types')
 _from_json_schema_warning_logged = False
 _json_schema_warning_logged = False
@@ -1924,6 +1940,10 @@ class HttpOptions(_common.BaseModel):
   httpx_async_client: Optional['HttpxAsyncClient'] = Field(
       default=None,
       description="""A custom httpx async client to be used for the request.""",
+  )
+  aiohttp_client: Optional['AiohttpClientSession'] = Field(
+      default=None,
+      description="""A custom aiohttp client session to be used for the request.""",
   )
 
 
